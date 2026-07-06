@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>役員報酬 最適化シミュレーター【2025/2026年最新版】</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; }
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 24px; height: 24px; border-radius: 50%;
+            background: #3b82f6; cursor: pointer;
+        }
+        .slider-thumb::-moz-range-thumb {
+            width: 24px; height: 24px; border-radius: 50%;
+            background: #3b82f6; cursor: pointer; border: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <nav class="bg-white shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+            <h1 class="text-xl font-bold text-slate-800 flex items-center">
+                <i class="fa-solid fa-coins text-blue-500 mr-3"></i>
+                役員報酬 最適化シミュレーター <span class="ml-3 text-xs font-normal bg-blue-100 text-blue-700 px-2 py-1 rounded-full">令和7・8年税制改正対応</span>
+            </h1>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- 左カラム：入力パネルと詳細結果 -->
+            <div class="lg:col-span-4 space-y-6">
+                <!-- 設定パネル -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-lg font-bold border-b border-slate-100 pb-3 mb-5">シミュレーション条件</h2>
+                    
+                    <div class="space-y-5">
+                        <!-- 会社の利益 -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">役員報酬控除前の会社利益（年額）</label>
+                            <div class="relative">
+                                <input type="text" id="inputProfit" value="20,000,000" class="w-full text-right pl-4 pr-10 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-lg font-semibold" onchange="formatInputAndCalculate(this)">
+                                <span class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-500">円</span>
+                            </div>
+                        </div>
+
+                        <!-- 役員1 -->
+                        <div class="bg-blue-50/50 rounded-lg p-4 border border-blue-100">
+                            <div class="font-bold text-blue-800 mb-3 text-sm"><i class="fa-solid fa-user mr-1"></i> 役員1（代表者）</div>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">役員報酬（月額）</label>
+                                    <div class="relative mb-2">
+                                        <input type="text" id="inputSalary1" value="500,000" class="w-full text-right pl-3 pr-8 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none font-semibold text-blue-600" onchange="formatInputAndCalculate(this)">
+                                        <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-500 text-sm">円</span>
+                                    </div>
+                                    <input type="range" id="sliderSalary1" min="0" max="2000000" step="10000" value="500000" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer slider-thumb" oninput="syncSalarySlider(this, 1)">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">年齢</label>
+                                    <select id="inputAge1" class="w-full pl-2 pr-8 py-1.5 border border-slate-300 rounded-md outline-none bg-white text-sm" onchange="calculate()">
+                                        <option value="under40">40歳未満 / 65歳以上 (介護なし)</option>
+                                        <option value="over40" selected>40歳〜64歳 (介護あり)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">扶養親族の数</label>
+                                    <select id="inputFuyou1" class="w-full pl-2 pr-8 py-1.5 border border-slate-300 rounded-md outline-none bg-white text-sm" onchange="calculate()">
+                                        <option value="0" selected>0人</option>
+                                        <option value="1">1人</option>
+                                        <option value="2">2人</option>
+                                        <option value="3">3人</option>
+                                        <option value="4">4人</option>
+                                        <option value="5">5人</option>
+                                        <option value="6">6人</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 役員2 -->
+                        <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                            <div class="font-bold text-slate-700 mb-3 text-sm"><i class="fa-solid fa-user-group mr-1"></i> 役員2（配偶者・家族など）</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">役員報酬（月額）</label>
+                                    <div class="relative">
+                                        <input type="text" id="inputSalary2" value="0" class="w-full text-right pl-3 pr-8 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none font-semibold" onchange="formatInputAndCalculate(this)">
+                                        <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-500 text-sm">円</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">年齢</label>
+                                    <select id="inputAge2" class="w-full pl-2 pr-8 py-1.5 border border-slate-300 rounded-md outline-none bg-white text-sm" onchange="calculate()">
+                                        <option value="under40" selected>40歳未満 / 65歳以上 (介護なし)</option>
+                                        <option value="over40">40歳〜64歳 (介護あり)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">扶養親族の数</label>
+                                    <select id="inputFuyou2" class="w-full pl-2 pr-8 py-1.5 border border-slate-300 rounded-md outline-none bg-white text-sm" onchange="calculate()">
+                                        <option value="0" selected>0人</option>
+                                        <option value="1">1人</option>
+                                        <option value="2">2人</option>
+                                        <option value="3">3人</option>
+                                        <option value="4">4人</option>
+                                        <option value="5">5人</option>
+                                        <option value="6">6人</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 役員3 -->
+                        <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                            <div class="font-bold text-slate-700 mb-3 text-sm"><i class="fa-solid fa-user-group mr-1"></i> 役員3（家族など）</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">役員報酬（月額）</label>
+                                    <div class="relative">
+                                        <input type="text" id="inputSalary3" value="0" class="w-full text-right pl-3 pr-8 py-1.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none font-semibold" onchange="formatInputAndCalculate(this)">
+                                        <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-500 text-sm">円</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">年齢</label>
+                                    <select id="inputAge3" class="w-full pl-2 pr-8 py-1.5 border border-slate-300 rounded-md outline-none bg-white text-sm" onchange="calculate()">
+                                        <option value="under40" selected>40歳未満 / 65歳以上 (介護なし)</option>
+                                        <option value="over40">40歳〜64歳 (介護あり)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-700 mb-1">扶養親族の数</label>
+                                    <select id="inputFuyou3" class="w-full pl-2 pr-8 py-1.5 border border-slate-300 rounded-md outline-none bg-white text-sm" onchange="calculate()">
+                                        <option value="0" selected>0人</option>
+                                        <option value="1">1人</option>
+                                        <option value="2">2人</option>
+                                        <option value="3">3人</option>
+                                        <option value="4">4人</option>
+                                        <option value="5">5人</option>
+                                        <option value="6">6人</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 結果サマリー -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-blue-50 px-6 py-4 border-b border-blue-100">
+                        <h2 class="text-lg font-bold text-blue-900">シミュレーション結果</h2>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex justify-between items-end border-b border-slate-100 pb-3">
+                            <span class="text-slate-600 font-medium">役員全員の手取り額 (年額)</span>
+                            <span class="text-2xl font-bold text-emerald-600" id="resPersonalNet">0 円</span>
+                        </div>
+                        <div class="flex justify-between items-end border-b border-slate-100 pb-3">
+                            <span class="text-slate-600 font-medium">会社に残るお金 (年額)</span>
+                            <span class="text-2xl font-bold text-blue-600" id="resCompanyNet">0 円</span>
+                        </div>
+                        <div class="flex justify-between items-end pt-2">
+                            <span class="text-slate-800 font-bold">合計手残り額</span>
+                            <span class="text-3xl font-black text-rose-500" id="resTotalNet">0 円</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 px-6 py-4 text-xs text-slate-500 space-y-2 border-t border-slate-200">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><span class="font-bold">役員1 手取り:</span> <span id="resNet1">0円</span></div>
+                            <div><span class="font-bold">役員2 手取り:</span> <span id="resNet2">0円</span></div>
+                            <div><span class="font-bold">役員3 手取り:</span> <span id="resNet3">0円</span></div>
+                            <div class="col-span-2 border-t border-slate-200 mt-1 pt-1"></div>
+                            <div><span class="font-bold">個人税金合計:</span> <span id="resPersonalTaxes">0円</span></div>
+                            <div><span class="font-bold">個人社保合計:</span> <span id="resSocInsPersonal">0円</span></div>
+                            <div><span class="font-bold">法人税等:</span> <span id="resCorporateTax">0円</span></div>
+                            <div><span class="font-bold">会社社保合計:</span> <span id="resSocInsCompany">0円</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右カラム：グラフ -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-lg font-bold text-slate-800 mb-6 flex items-center">
+                        <i class="fa-solid fa-chart-line text-slate-400 mr-2"></i> 役員1の報酬額による手残り額の推移
+                    </h2>
+                    <div class="relative h-[450px] w-full">
+                        <canvas id="optimizationChart"></canvas>
+                    </div>
+                    <div class="mt-6 text-sm text-slate-600 bg-amber-50 p-4 rounded-lg border border-amber-100">
+                        <p class="font-bold text-amber-800 mb-1"><i class="fa-solid fa-lightbulb mr-1"></i> 最適化のヒント</p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>役員報酬を増やすと、会社の法人税等は減りますが、個人の所得税・社会保険料が累進的に増加します。</li>
+                            <li>「合計手残り額（赤い線）」が一番高くなるポイントが、税金・社会保険料の総負担が最も少ない効率的な設定です。</li>
+                            <li>ただし、「個人の生活費としていくら必要か」「事業投資のために会社にいくら残すべきか」という経営判断も重要です。</li>
+                            <li class="text-blue-700 mt-2">※グラフは「役員2」「役員3」の報酬を固定した状態で、「役員1」の報酬を変化させた場合のシミュレーションです。世帯全体の手取り最大化をご検討の際にご活用ください。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let myChart = null;
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', () => {
+            calculate();
+        });
+
+        // 入力値のフォーマットと計算トリガー
+        function formatInputAndCalculate(element) {
+            let val = element.value.replace(/,/g, '');
+            if (isNaN(val) || val === '') val = 0;
+            element.value = parseInt(val).toLocaleString();
+            
+            if(element.id.startsWith('inputSalary') && document.getElementById('sliderSalary' + element.id.replace('inputSalary', ''))) {
+                document.getElementById('sliderSalary' + element.id.replace('inputSalary', '')).value = val;
+            }
+            calculate();
+        }
+
+        // スライダー連動
+        function syncSalarySlider(element, id) {
+            document.getElementById('inputSalary' + id).value = parseInt(element.value).toLocaleString();
+            calculate();
+        }
+
+        // 個人の税金・社会保険料計算
+        function calcPersonalTax(monthlySalary, hasKaigo, fuyouCount) {
+            if (monthlySalary <= 0) {
+                return { annualSalary: 0, socInsPersonal: 0, socInsCompany: 0, personalTaxes: 0, personalNet: 0 };
+            }
+
+            const annualSalary = monthlySalary * 12;
+
+            // --- 1. 社会保険料の計算 ---
+            const pensionBase = Math.min(Math.max(monthlySalary, 88000), 650000);
+            const healthBase = Math.min(Math.max(monthlySalary, 58000), 1390000);
+            
+            const pensionRate = 0.18300;
+            const healthRate = hasKaigo ? 0.1175 : 0.1013;
+            const childRate = 0.0023;
+            const kyoshutsuRate = 0.0036;
+
+            const pensionPremium = pensionBase * pensionRate * 12;
+            const healthPremium = healthBase * healthRate * 12;
+            const childPremium = healthBase * childRate * 12;
+
+            const socInsTotal = pensionPremium + healthPremium + childPremium;
+            const socInsPersonal = Math.floor(socInsTotal / 2);
+            const socInsCompany = Math.floor((socInsTotal / 2) + (pensionBase * kyoshutsuRate * 12)); 
+
+            // --- 2. 個人税金計算 ---
+            let empDeduction = 0;
+            if (annualSalary <= 1900000) empDeduction = 650000;
+            else if (annualSalary <= 3600000) empDeduction = annualSalary * 0.3 + 80000;
+            else if (annualSalary <= 6600000) empDeduction = annualSalary * 0.2 + 440000;
+            else if (annualSalary <= 8500000) empDeduction = annualSalary * 0.1 + 1100000;
+            else empDeduction = 1950000;
+
+            let empIncome = Math.max(0, annualSalary - empDeduction);
+
+            let basicDeduction = 0;
+            if (empIncome <= 1320000) basicDeduction = 950000;
+            else if (empIncome <= 3360000) basicDeduction = 880000;
+            else if (empIncome <= 4890000) basicDeduction = 680000;
+            else if (empIncome <= 6550000) basicDeduction = 630000;
+            else if (empIncome <= 23500000) basicDeduction = 580000;
+            else if (empIncome <= 24000000) basicDeduction = 480000;
+            else if (empIncome <= 24500000) basicDeduction = 320000;
+            else if (empIncome <= 25000000) basicDeduction = 160000;
+            else basicDeduction = 0;
+
+            // 扶養控除 (簡易計算：一般扶養親族として 所得税38万円、住民税33万円)
+            const fuyouDeductionIncome = fuyouCount * 380000;
+            const fuyouDeductionResident = fuyouCount * 330000;
+
+            // 課税所得 (所得税用)
+            let taxableIncome = Math.max(0, empIncome - socInsPersonal - basicDeduction - fuyouDeductionIncome);
+            taxableIncome = Math.floor(taxableIncome / 1000) * 1000;
+
+            let incomeTax = 0;
+            if (taxableIncome <= 1950000) incomeTax = taxableIncome * 0.05;
+            else if (taxableIncome <= 3300000) incomeTax = taxableIncome * 0.10 - 97500;
+            else if (taxableIncome <= 6950000) incomeTax = taxableIncome * 0.20 - 427500;
+            else if (taxableIncome <= 9000000) incomeTax = taxableIncome * 0.23 - 636000;
+            else if (taxableIncome <= 18000000) incomeTax = taxableIncome * 0.33 - 1536000;
+            else if (taxableIncome <= 40000000) incomeTax = taxableIncome * 0.40 - 2796000;
+            else incomeTax = taxableIncome * 0.45 - 4796000;
+
+            incomeTax = Math.floor(incomeTax * 1.021);
+            
+            // 住民税 (基礎控除の差額も考慮した簡易計算: 住民税基礎控除最大43万円として計算)
+            let taxableIncomeResident = Math.max(0, empIncome - socInsPersonal - Math.min(basicDeduction, 430000) - fuyouDeductionResident);
+            taxableIncomeResident = Math.floor(taxableIncomeResident / 1000) * 1000;
+            let residentTax = Math.floor(taxableIncomeResident * 0.10);
+
+            const personalTaxes = incomeTax + residentTax;
+            
+            const personalNet = annualSalary > 0 ? (annualSalary - socInsPersonal - personalTaxes) : 0;
+
+            return {
+                annualSalary,
+                socInsPersonal,
+                socInsCompany,
+                personalTaxes,
+                personalNet
+            };
+        }
+
+        // 複数役員の合計計算ロジック
+        function calcSimulationMulti(salary1, age1Kaigo, fuyou1, salary2, age2Kaigo, fuyou2, salary3, age3Kaigo, fuyou3, companyProfitBefore) {
+            const p1 = calcPersonalTax(salary1, age1Kaigo, fuyou1);
+            const p2 = calcPersonalTax(salary2, age2Kaigo, fuyou2);
+            const p3 = calcPersonalTax(salary3, age3Kaigo, fuyou3);
+
+            const totalAnnualSalary = p1.annualSalary + p2.annualSalary + p3.annualSalary;
+            const totalSocInsCompany = p1.socInsCompany + p2.socInsCompany + p3.socInsCompany;
+            const totalSocInsPersonal = p1.socInsPersonal + p2.socInsPersonal + p3.socInsPersonal;
+            const totalPersonalTaxes = p1.personalTaxes + p2.personalTaxes + p3.personalTaxes;
+            const totalPersonalNet = p1.personalNet + p2.personalNet + p3.personalNet;
+
+            // --- 会社税金計算 ---
+            const companyProfitAfterSalary = Math.max(0, companyProfitBefore - totalAnnualSalary - totalSocInsCompany);
+            
+            let corporateTax = 0;
+            if (companyProfitAfterSalary <= 8000000) {
+                corporateTax = companyProfitAfterSalary * 0.25;
+            } else {
+                corporateTax = (8000000 * 0.25) + ((companyProfitAfterSalary - 8000000) * 0.34);
+            }
+            corporateTax = Math.floor(corporateTax);
+            
+            const companyNet = companyProfitAfterSalary - corporateTax;
+            const totalNet = totalPersonalNet + companyNet;
+
+            return {
+                p1, p2, p3,
+                totalPersonalNet,
+                totalPersonalTaxes,
+                totalSocInsPersonal,
+                totalSocInsCompany,
+                corporateTax,
+                companyNet,
+                totalNet
+            };
+        }
+
+        // 画面更新とグラフ描画
+        function calculate() {
+            const companyProfitBefore = parseInt(document.getElementById('inputProfit').value.replace(/,/g, '')) || 0;
+            
+            const s1 = parseInt(document.getElementById('inputSalary1').value.replace(/,/g, '')) || 0;
+            const a1 = document.getElementById('inputAge1').value === 'over40';
+            const f1 = parseInt(document.getElementById('inputFuyou1').value) || 0;
+            
+            const s2 = parseInt(document.getElementById('inputSalary2').value.replace(/,/g, '')) || 0;
+            const a2 = document.getElementById('inputAge2').value === 'over40';
+            const f2 = parseInt(document.getElementById('inputFuyou2').value) || 0;
+            
+            const s3 = parseInt(document.getElementById('inputSalary3').value.replace(/,/g, '')) || 0;
+            const a3 = document.getElementById('inputAge3').value === 'over40';
+            const f3 = parseInt(document.getElementById('inputFuyou3').value) || 0;
+
+            // 現在の設定値で計算
+            const res = calcSimulationMulti(s1, a1, f1, s2, a2, f2, s3, a3, f3, companyProfitBefore);
+
+            // テキストの更新
+            document.getElementById('resPersonalNet').innerText = res.totalPersonalNet.toLocaleString() + ' 円';
+            document.getElementById('resCompanyNet').innerText = res.companyNet.toLocaleString() + ' 円';
+            document.getElementById('resTotalNet').innerText = res.totalNet.toLocaleString() + ' 円';
+            
+            document.getElementById('resNet1').innerText = res.p1.personalNet.toLocaleString() + ' 円';
+            document.getElementById('resNet2').innerText = res.p2.personalNet.toLocaleString() + ' 円';
+            document.getElementById('resNet3').innerText = res.p3.personalNet.toLocaleString() + ' 円';
+
+            document.getElementById('resPersonalTaxes').innerText = res.totalPersonalTaxes.toLocaleString() + ' 円';
+            document.getElementById('resSocInsPersonal').innerText = res.totalSocInsPersonal.toLocaleString() + ' 円';
+            document.getElementById('resSocInsCompany').innerText = res.totalSocInsCompany.toLocaleString() + ' 円';
+            document.getElementById('resCorporateTax').innerText = res.corporateTax.toLocaleString() + ' 円';
+
+            // グラフの更新
+            updateChart(companyProfitBefore, a1, f1, s2, a2, f2, s3, a3, f3, s1);
+        }
+
+        function updateChart(companyProfitBefore, a1, f1, s2, a2, f2, s3, a3, f3, currentSalary1) {
+            const labels = [];
+            const personalData = [];
+            const companyData = [];
+            const totalData = [];
+
+            // 横軸: 役員1の報酬月額 0円〜200万円 (5万円刻み)
+            for (let m = 0; m <= 2000000; m += 50000) {
+                labels.push((m / 10000) + '万');
+                const res = calcSimulationMulti(m, a1, f1, s2, a2, f2, s3, a3, f3, companyProfitBefore);
+                personalData.push(res.totalPersonalNet);
+                companyData.push(res.companyNet);
+                totalData.push(res.totalNet);
+            }
+
+            const ctx = document.getElementById('optimizationChart').getContext('2d');
+
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            const currentIndex = Math.min(Math.round(currentSalary1 / 50000), labels.length - 1);
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '合計手残り額',
+                            data: totalData,
+                            borderColor: '#f43f5e',
+                            backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            pointHoverRadius: 6,
+                            fill: false,
+                            tension: 0.3,
+                            order: 1
+                        },
+                        {
+                            label: '役員全員の手取り額',
+                            data: personalData,
+                            borderColor: '#10b981',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: false,
+                            tension: 0.3,
+                            order: 2
+                        },
+                        {
+                            label: '会社に残るお金',
+                            data: companyData,
+                            borderColor: '#3b82f6',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            fill: false,
+                            tension: 0.3,
+                            order: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: {
+                                    family: "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
+                                    size: 13
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#1e293b',
+                            bodyColor: '#334155',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            padding: 12,
+                            boxPadding: 6,
+                            usePointStyle: true,
+                            callbacks: {
+                                title: function(context) {
+                                    return '役員1の報酬 月額 ' + context[0].label + '円 の場合';
+                                },
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('ja-JP').format(context.parsed.y) + ' 円';
+                                    }
+                                    return label;
+                                }
+                            }
+                        },
+                        annotation: {
+                            annotations: {
+                                line1: {
+                                    type: 'line',
+                                    xMin: currentIndex,
+                                    xMax: currentIndex,
+                                    borderColor: 'rgba(59, 130, 246, 0.5)',
+                                    borderWidth: 2,
+                                    borderDash: [2, 2],
+                                    label: {
+                                        display: true,
+                                        content: '現在の設定',
+                                        position: 'start',
+                                        backgroundColor: 'rgba(59, 130, 246, 0.8)'
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '役員1の報酬 (月額)',
+                                color: '#64748b'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '金額 (円)',
+                                color: '#64748b'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return (value / 10000) + '万';
+                                }
+                            },
+                            grid: {
+                                color: '#f1f5f9'
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'currentVerticalLine',
+                    afterDraw: function(chart) {
+                        if (currentIndex >= 0 && currentIndex < chart.scales.x.ticks.length) {
+                            const ctx = chart.ctx;
+                            const x = chart.scales.x.getPixelForTick(currentIndex);
+                            const topY = chart.scales.y.top;
+                            const bottomY = chart.scales.y.bottom;
+
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.moveTo(x, topY);
+                            ctx.lineTo(x, bottomY);
+                            ctx.lineWidth = 2;
+                            ctx.strokeStyle = 'rgba(59, 130, 246, 0.5)';
+                            ctx.setLineDash([5, 5]);
+                            ctx.stroke();
+                            
+                            ctx.fillStyle = '#3b82f6';
+                            ctx.textAlign = 'center';
+                            ctx.font = 'bold 12px sans-serif';
+                            ctx.fillText('現在値', x, topY - 5);
+                            ctx.restore();
+                        }
+                    }
+                }]
+            });
+        }
+    </script>
+</body>
+</html>
